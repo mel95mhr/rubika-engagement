@@ -1,0 +1,55 @@
+name: Deploy to GitHub Pages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Download built site
+        run: |
+          set -euo pipefail
+          BASE="https://rubika-engagement-qu0wyc-preview.freebuff.site/rubika-engagement"
+          OUT="out"
+          mkdir -p "$OUT"
+          curl -fsSL "$BASE/" -o "$OUT/index.html"
+          for p in favicon.svg icons.svg manifest.json; do
+            curl -fsSL "$BASE/$p" -o "$OUT/$p"
+          done
+          grep -oE '/rubika-engagement/assets/[^"]+' "$OUT/index.html" | sort -u | while read -r asset; do
+            rel="${asset#/rubika-engagement/}"
+            mkdir -p "$OUT/$(dirname "$rel")"
+            curl -fsSL "${BASE}/$rel" -o "$OUT/$rel"
+          done
+          cp "$OUT/index.html" "$OUT/404.html"
+          touch "$OUT/.nojekyll"
+          find "$OUT" -type f -printf '%P %s\n'
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
