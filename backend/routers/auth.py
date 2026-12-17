@@ -33,7 +33,6 @@ def request_otp(req: OtpRequest, db: Session = Depends(get_db)):
     except OtpError as e:
         raise HTTPException(status_code=e.status_code, detail=e.detail, headers=e.headers)
     result = {"message": "OTP sent"}
-    # Demo mode only: return the code so login works before SMS is configured.
     if os.getenv("OTP_DEMO_CODE") == "1":
         result["dev_code"] = code
     return result
