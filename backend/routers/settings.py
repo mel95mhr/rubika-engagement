@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 
-from database import get_db, User, AlgorithmSetting, FeatureFlag
+from database import get_db, User, AlgorithmSetting, FeatureFlag, Banner
 from deps import perm_checker
 
 router = APIRouter(tags=["settings"])
@@ -56,3 +56,12 @@ def update_flag(key: str, req: FlagUpdate, admin: User = Depends(perm_checker("b
     f.updated_at = datetime.utcnow()
     db.commit()
     return {"ok": True, "is_active": f.is_active}
+
+
+@router.get("/api/banners")
+def public_banners(placement: str = None, db: Session = Depends(get_db)):
+    q = db.query(Banner).filter(Banner.is_active == True)
+    if placement:
+        q = q.filter(Banner.placement == placement)
+    items = q.order_by(Banner.sort_order, Banner.id.desc()).all()
+    return [{"id": b.id, "title": b.title, "image_url": b.image_url, "link": b.link, "placement": b.placement} for b in items]
