@@ -23,6 +23,8 @@ import AdminAdvertise from "./pages/AdminAdvertise";
 import AdminReports from "./pages/AdminReports";
 import AdminReferrals from "./pages/AdminReferrals";
 import AdminSettings from "./pages/AdminSettings";
+import AdminFeatures from "./pages/AdminFeatures";
+import AdminCommand from "./pages/AdminCommand";
 import AdminDiscounts from "./pages/AdminDiscounts";
 import AdminNotifications from "./pages/AdminNotifications";
 import AdminPermissions from "./pages/AdminPermissions";
@@ -77,9 +79,11 @@ export default function App() {
             <Route path="services" element={<AdminServices />} />
             <Route path="pool" element={<AdminPool />} />
             <Route path="advertise" element={<AdminAdvertise />} />
-        <Route path="reports" element={<AdminReports />} />
+            <Route path="reports" element={<AdminReports />} />
             <Route path="referrals" element={<AdminReferrals />} />
             <Route path="settings" element={<AdminSettings />} />
+            <Route path="features" element={<AdminFeatures />} />
+            <Route path="command" element={<AdminCommand />} />
             <Route path="discounts" element={<AdminDiscounts />} />
             <Route path="notifications" element={<AdminNotifications />} />
             <Route path="permissions" element={<AdminPermissions />} />
