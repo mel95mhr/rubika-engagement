@@ -146,6 +146,18 @@ class FeatureFlag(Base):
     updated_at = Column(DateTime, default=datetime.utcnow)
 
 
+class Banner(Base):
+    __tablename__ = "banners"
+    id = Column(Integer, primary_key=True)
+    title = Column(String, default="")
+    image_url = Column(Text, default="")
+    link = Column(String, default="")
+    placement = Column(String, default="home")
+    is_active = Column(Boolean, default=True)
+    sort_order = Column(Integer, default=0)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
 class Notification(Base):
     __tablename__ = "notifications"
     id = Column(Integer, primary_key=True)
