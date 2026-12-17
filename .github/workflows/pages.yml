@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: read
-  actions: read
   pages: write
   id-token: write
 
@@ -37,7 +36,7 @@ jobs:
           for p in favicon.svg icons.svg manifest.json; do
             curl -fsSL "$BASE/$p" -o "$OUT/$p"
           done
-          grep -oE '/rubika-engagement/assets/[^"]+' "$OUT/index.html" | sort -u | while read -r asset; do
+          grep -oE '/rubika-engagement/assets/[^\"]+' "$OUT/index.html" | sort -u | while read -r asset; do
             rel="${asset#/rubika-engagement/}"
             mkdir -p "$OUT/$(dirname "$rel")"
             curl -fsSL "${BASE}/$rel" -o "$OUT/$rel"
