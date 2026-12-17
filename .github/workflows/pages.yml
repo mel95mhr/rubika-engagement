@@ -15,44 +15,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install and build
+        working-directory: frontend
+        run: |
+          npm ci
+          VITE_BASE=/rubika-engagement/ npm run build
+          mkdir -p out/rubika-engagement
+          cp -r dist/* out/rubika-engagement/
+          cp out/rubika-engagement/index.html out/rubika-engagement/404.html
+          touch out/.nojekyll
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: frontend/out
   deploy:
+    needs: build
     runs-on: ubuntu-22.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
-      - name: Download built site
-        run: |
-          set -euo pipefail
-          BASE="https://rubika-engagement-qu0wyc-preview.freebuff.site/rubika-engagement"
-          OUT="out"
-          mkdir -p "$OUT"
-          curl -fsSL "$BASE/" -o "$OUT/index.html"
-          for p in favicon.svg icons.svg manifest.json; do
-            curl -fsSL "$BASE/$p" -o "$OUT/$p"
-          done
-          grep -oE '/rubika-engagement/assets/[^\"]+' "$OUT/index.html" | sort -u | while read -r asset; do
-            rel="${asset#/rubika-engagement/}"
-            mkdir -p "$OUT/$(dirname "$rel")"
-            curl -fsSL "${BASE}/$rel" -o "$OUT/$rel"
-          done
-          cp "$OUT/index.html" "$OUT/404.html"
-          touch "$OUT/.nojekyll"
-          find "$OUT" -type f -printf '%P %s\n'
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: out
-
-      - name: Wait for artifact metadata
-        run: sleep 15
-
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
