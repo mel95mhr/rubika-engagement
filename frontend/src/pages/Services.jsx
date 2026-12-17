@@ -34,6 +34,7 @@ export default function Services({ title = "مرکز خدمات" }) {
   useEffect(() => { api("/api/services").then(setServices).catch(() => {}); }, []);
 
   const order = async () => {
+    if (!localStorage.getItem("token")) { setErr("برای ثبت سفارش ابتدا وارد شوید."); return; }
     setMsg(""); setErr(""); setLoading(true);
     try {
       const r = await api("/api/orders", { method: "POST", body: JSON.stringify({ service_id: selected.id, target_url: url, quantity: qty, pay_with: pay, city, region, discount_code: discount }) });
@@ -46,6 +47,7 @@ export default function Services({ title = "مرکز خدمات" }) {
 
   const autoOrder = async (link) => {
     const value = (link || "").trim();
+    if (!localStorage.getItem("token")) { setAutoErr("برای ثبت سفارش ابتدا وارد شوید."); return; }
     if (!value) { setAutoErr("لینک را وارد کنید"); return; }
     const type = detectServiceType(value);
     const svc = services.find((s) => s.type === type);
@@ -60,15 +62,6 @@ export default function Services({ title = "مرکز خدمات" }) {
       setAutoUrl("");
     } catch (e) { setAutoErr(e.message); }
     setAutoLoading(false);
-  };
-
-  const handleUrlChange = (value) => {
-    setUrl(value);
-    if (!selected) {
-      const type = detectServiceType(value);
-      const svc = services.find((s) => s.type === type);
-      if (svc) setSelected(svc);
-    }
   };
 
   const cost = selected ? (pay === "coins" ? selected.price_coins * qty : selected.price_money * qty) : 0;
@@ -116,7 +109,7 @@ export default function Services({ title = "مرکز خدمات" }) {
               <span style={{ fontSize: 32 }}>{serviceIcons[selected.type]}</span>
               <h2 style={{ margin: 0 }}>{selected.name}</h2>
             </div>
-            <input className="input" placeholder="لینک کانال / پست / گروه" value={url} onChange={e => handleUrlChange(e.target.value)} />
+            <input className="input" placeholder="لینک کانال / پست / گروه" value={url} onChange={e => setUrl(e.target.value)} />
             <input className="input" type="number" placeholder="تعداد" value={qty} onChange={e => setQty(+e.target.value)} />
             <div className="row" style={{ gap: 8 }}>
               <input className="input" placeholder="شهر (اختیاری)" value={city} onChange={e => setCity(e.target.value)} />

@@ -21,6 +21,11 @@ class OtpVerify(BaseModel):
     referral_code: str = None
 
 
+class AdminLogin(BaseModel):
+    username: str
+    password: str
+
+
 @router.post("/request-otp")
 def request_otp(req: OtpRequest, db: Session = Depends(get_db)):
     try:
@@ -47,3 +52,22 @@ def verify_otp_endpoint(req: OtpVerify, db: Session = Depends(get_db)):
     ensure_referral_code(db, user)
     token = create_access_token({"user_id": user.id, "is_admin": user.is_admin})
     return {"access_token": token, "user": user_payload(user)}
+
+
+@router.post("/admin-login")
+def admin_login(req: AdminLogin, db: Session = Depends(get_db)):
+    expected_user = os.getenv("ADMIN_USERNAME", "admin")
+    expected_pass = os.getenv("ADMIN_PASSWORD", "admin123")
+    if req.username != expected_user or req.password != expected_pass:
+        raise HTTPException(status_code=401, detail="نام کاربری یا رمز عبور اشتباه است.")
+    admin = db.query(User).filter(User.is_admin == True).first()
+    if not admin:
+        admin = User(phone="09120000000", name="مدیر", is_admin=True, coins=100000, balance=1000000)
+        db.add(admin)
+        db.commit()
+        db.refresh(admin)
+    from auth import ensure_referral_code
+    ensure_referral_code(db, admin)
+    token = create_access_token({"user_id": admin.id, "is_admin": True})
+    from deps import user_payload
+    return {"access_token": token, "user": user_payload(admin)}
