@@ -4,12 +4,25 @@ import { api } from "../api";
 
 const serviceIcons = { channel_member: "📢", group_member: "👥", post_view: "👁️", reaction: "❤️" };
 
+function normalizeLink(url) {
+  return (url || "").trim().replace(/\s+/g, "");
+}
+function isValidLink(url) {
+  const u = normalizeLink(url).toLowerCase();
+  if (!u) return false;
+  if (/^https?:\/\//.test(u)) return true;
+  if (/(rubika|t\.me|telegram|joinc|joing|\/p\/)/.test(u)) return true;
+  if (/^[a-z0-9_\-]{3,}$/i.test(u)) return true;
+  return false;
+}
 function detectServiceType(url) {
   const u = (url || "").toLowerCase();
-  if (/joinc|channel|کانال/.test(u)) return "channel_member";
-  if (/joing|group|گروه/.test(u)) return "group_member";
-  if (/reaction|react|واکنش|like/.test(u)) return "reaction";
-  if (/\/p\/|post|پست|view|بازدید/.test(u)) return "post_view";
+  if (/joinc|channel|کانال|عضو.*کانال/.test(u)) return "channel_member";
+  if (/joing|group|گروه|عضو.*گروه/.test(u)) return "group_member";
+  if (/reaction|react|واکنش|like|لایک/.test(u)) return "reaction";
+  if (/\/p\/|post|پست|view|بازدید|\/post\//.test(u)) return "post_view";
+  if (/joinc/.test(u)) return "channel_member";
+  if (/joing/.test(u)) return "group_member";
   return null;
 }
 
@@ -46,9 +59,10 @@ export default function Services({ title = "مرکز خدمات" }) {
   };
 
   const autoOrder = async (link) => {
-    const value = (link || "").trim();
+    const value = normalizeLink(link);
     if (!localStorage.getItem("token")) { setAutoErr("برای ثبت سفارش ابتدا وارد شوید."); return; }
     if (!value) { setAutoErr("لینک را وارد کنید"); return; }
+    if (!isValidLink(value)) { setAutoErr("لینک نامعتبر است. لینک کامل یا شناسه را وارد کنید."); return; }
     const type = detectServiceType(value);
     const svc = services.find((s) => s.type === type);
     if (!svc) { setAutoErr("نوع خدمت از روی لینک تشخیص داده نشد. از فرم دستی استفاده کنید."); return; }
@@ -73,6 +87,7 @@ export default function Services({ title = "مرکز خدمات" }) {
       <motion.div className="card" initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ marginBottom: 16, background: "rgba(99,102,241,0.08)" }}>
         <h3 style={{ marginTop: 0 }}>ثبت خودکار با جایگذاری لینک</h3>
         <p style={{ color: "var(--muted)", fontSize: 13, marginTop: 4 }}>لینک کانال/گروه/پست را جایگذاری کنید؛ نوع خدمت تشخیص داده می‌شود و سفارش با ۱۰۰ عدد و پرداخت با سکه ثبت می‌شود.</p>
+        <p style={{ color: "var(--muted)", fontSize: 12, marginTop: 2 }}>نحوه اتصال: لینک باید شامل joinc (کانال)، joing (گروه)، /p/ (پست) یا واژه‌های کانال/گروه/پست/واکنش باشد. در غیر این صورت از فرم دستی استفاده کنید.</p>
         <div className="row" style={{ gap: 8, marginTop: 8 }}>
           <input className="input" placeholder="لینک را اینجا جایگذاری کنید..." value={autoUrl} onChange={(e) => setAutoUrl(e.target.value)} onPaste={(e) => {
             const text = e.clipboardData.getData("text");
