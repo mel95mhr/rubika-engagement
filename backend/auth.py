@@ -9,7 +9,7 @@ import urllib.parse
 from datetime import datetime, timedelta
 from jose import JWTError, jwt
 from sqlalchemy.orm import Session
-from database import User, OtpCode, OtpAttempt, Referral, Transaction
+from database import User, OtpCode, OtpAttempt, Referral, Transaction, Notification
 
 SECRET_KEY = os.getenv("SECRET_KEY", "change-me-in-production-super-secret")
 ALGORITHM = "HS256"
@@ -143,7 +143,6 @@ def send_otp(db: Session, phone: str) -> str:
         print("sms send failed", e)
         if configured:
             raise OtpDeliveryError("ارسال پیامک ناموفق بود.")
-    # Demo mode is opt-in only. In production no code is ever returned to the client.
     if os.getenv("OTP_DEMO_CODE") == "1":
         print(f"[OTP demo] {phone}: {code}")
         return code
@@ -211,10 +210,18 @@ def apply_referral_code(db: Session, user: User, code: str) -> bool:
 
 def get_or_create_user(db: Session, phone: str) -> User:
     user = db.query(User).filter(User.phone == phone).first()
+    is_new = False
     if not user:
         user = User(phone=phone)
         db.add(user)
         db.commit()
         db.refresh(user)
+        is_new = True
     ensure_referral_code(db, user)
+    if is_new:
+        try:
+            db.add(Notification(user_id=user.id, title="خوش آمدید", message="به عضو بگیر روبیکا خوش آمدید! برای شروع، خدمات را مشاهده کنید.", type="success"))
+            db.commit()
+        except Exception:
+            pass
     return user
