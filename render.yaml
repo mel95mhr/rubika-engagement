@@ -10,7 +10,9 @@ services:
       - key: ALLOWED_ORIGINS
         value: https://mel95mhr.github.io
       - key: OTP_DEMO_CODE
-        value: "0"
+        value: "1"
+      - key: OTP_EXEMPT_PHONES
+        value: "09120000000"
       - key: OTP_TTL_MINUTES
         value: "5"
       - key: OTP_COOLDOWN_SECONDS
@@ -19,8 +21,6 @@ services:
         value: "5"
       - key: OTP_MAX_FAILS
         value: "5"
-      - key: OTP_EXEMPT_PHONES
-        sync: false
       - key: SECRET_KEY
         generateValue: true
       - key: DATABASE_URL
