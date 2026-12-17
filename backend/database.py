@@ -138,6 +138,14 @@ class AlgorithmSetting(Base):
     updated_at = Column(DateTime, default=datetime.utcnow)
 
 
+class FeatureFlag(Base):
+    __tablename__ = "feature_flags"
+    key = Column(String, primary_key=True)
+    label = Column(String, default="")
+    is_active = Column(Boolean, default=True)
+    updated_at = Column(DateTime, default=datetime.utcnow)
+
+
 class Notification(Base):
     __tablename__ = "notifications"
     id = Column(Integer, primary_key=True)

@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from database import init_db, SessionLocal, User, Order, BotAccount, Service, PoolItem, Notification, AlgorithmSetting
+from database import init_db, SessionLocal, User, Order, BotAccount, Service, PoolItem, Notification, AlgorithmSetting, FeatureFlag
 from realtime import manager
 
 import routers.auth as r_auth
@@ -25,6 +25,7 @@ import routers.payments as r_payments
 import routers.admin_users as r_admin_users
 import routers.admin_orders as r_admin_orders
 import routers.admin_catalog as r_admin_catalog
+import routers.admin_commands as r_admin_commands
 import routers.ws as r_ws
 
 app = FastAPI(title="Rubika Engagement Service API")
@@ -51,6 +52,7 @@ app.include_router(r_payments.router)
 app.include_router(r_admin_users.router)
 app.include_router(r_admin_orders.router)
 app.include_router(r_admin_catalog.router)
+app.include_router(r_admin_commands.router)
 app.include_router(r_ws.router)
 
 
@@ -79,6 +81,7 @@ def _push_update(user_id, payload):
 
 
 def automation_worker():
+    import asyncio
     from rubika_adapter import get_adapter
     bot_cooldown = {}
     adapter = get_adapter()
@@ -201,6 +204,19 @@ def startup():
             AlgorithmSetting(key="banned_threshold", value="15", description="آستانه بن شدن بات"),
         ]
         db.add_all(defaults)
+    if db.query(FeatureFlag).count() == 0:
+        flags = [
+            FeatureFlag(key="services", label="خدمات", is_active=True),
+            FeatureFlag(key="shop", label="فروشگاه", is_active=True),
+            FeatureFlag(key="advertise", label="تبلیغات", is_active=True),
+            FeatureFlag(key="earn", label="کسب سکه", is_active=True),
+            FeatureFlag(key="pool", label="استخر کسب سکه", is_active=True),
+            FeatureFlag(key="orders", label="سفارشات", is_active=True),
+            FeatureFlag(key="wallet", label="کیف پول", is_active=True),
+            FeatureFlag(key="referrals", label="دعوت", is_active=True),
+            FeatureFlag(key="notifications", label="اعلان‌ها", is_active=True),
+        ]
+        db.add_all(flags)
     db.commit()
     db.close()
     t = threading.Thread(target=automation_worker, daemon=True)
